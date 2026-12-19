@@ -33,6 +33,11 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# django
+BackEnd/venv/
+BackEnd/**/__pycache__/
+BackEnd/**/*.py[cod]
+
 # vercel
 .vercel
 
