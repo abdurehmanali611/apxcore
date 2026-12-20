@@ -1,9 +1,9 @@
 import { lookup } from "node:dns/promises";
 import { existsSync } from "node:fs";
 import { isIP } from "node:net";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Browser } from "playwright-core";
 
 function isPrivateAddress(address: string) {
@@ -84,7 +84,8 @@ async function prepareServerlessLibraries() {
   }
 
   const { inflate, setupLambdaEnvironment } = await import("@sparticuz/chromium");
-  const packageEntry = fileURLToPath(import.meta.resolve("@sparticuz/chromium"));
+  const require = createRequire(join(process.cwd(), "package.json"));
+  const packageEntry = require.resolve("@sparticuz/chromium");
   const archive = join(dirname(packageEntry), "..", "bin", "al2023.tar.br");
   if (!existsSync(archive)) {
     throw new Error("Could not start the page capture browser.");
