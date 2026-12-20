@@ -1,6 +1,9 @@
 import { lookup } from "node:dns/promises";
 import { existsSync } from "node:fs";
 import { isIP } from "node:net";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Browser } from "playwright-core";
 
 function isPrivateAddress(address: string) {
@@ -75,11 +78,28 @@ export async function assertPublicHost(hostname: string) {
   }
 }
 
+async function prepareServerlessLibraries() {
+  if (process.platform !== "linux" || process.env.VERCEL) {
+    return;
+  }
+
+  const { inflate, setupLambdaEnvironment } = await import("@sparticuz/chromium");
+  const packageEntry = fileURLToPath(import.meta.resolve("@sparticuz/chromium"));
+  const archive = join(dirname(packageEntry), "..", "bin", "al2023.tar.br");
+  if (!existsSync(archive)) {
+    throw new Error("Could not start the page capture browser.");
+  }
+
+  await inflate(archive);
+  setupLambdaEnvironment(join(tmpdir(), "al2023", "lib"));
+}
+
 async function launchServerlessBrowser(): Promise<Browser> {
   const [{ default: serverlessChromium }, { chromium }] = await Promise.all([
     import("@sparticuz/chromium"),
     import("playwright-core"),
   ]);
+  await prepareServerlessLibraries();
   const executablePath = await serverlessChromium.executablePath();
   if (!executablePath) {
     throw new Error("Could not start the page capture browser.");

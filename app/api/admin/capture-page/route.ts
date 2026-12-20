@@ -44,7 +44,10 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     const detail =
-      !message || message.includes("Executable doesn't exist") || message.includes("playwright install")
+      !message ||
+      message.includes("Executable doesn't exist") ||
+      message.includes("playwright install") ||
+      message.includes("browser has been closed")
         ? "Could not capture the project page."
         : message;
     return Response.json({ detail }, { status: 400 });
