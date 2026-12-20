@@ -80,25 +80,27 @@ export function SectorProductRow({
         ) : null}
       </div>
 
-      <div
-        ref={scrollerRef}
-        className="flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-smooth scrollbar-none overscroll-x-contain py-2"
-        onScroll={(event) => {
-          const scroller = event.currentTarget;
-          if (!scroller.clientWidth) {
-            return;
-          }
-          setIndex(Math.round(scroller.scrollLeft / scroller.clientWidth));
-        }}
-      >
-        {products.map((product) => (
-          <div
-            key={product.id}
-            className="w-full min-w-full shrink-0 snap-start px-4 sm:px-6"
-          >
-            <ProductCard product={product} featured />
-          </div>
-        ))}
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div
+          ref={scrollerRef}
+          className="flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-smooth scrollbar-none overscroll-x-contain py-2"
+          onScroll={(event) => {
+            const scroller = event.currentTarget;
+            if (!scroller.clientWidth) {
+              return;
+            }
+            setIndex(Math.round(scroller.scrollLeft / scroller.clientWidth));
+          }}
+        >
+          {products.map((product) => (
+            <div
+              key={product.id}
+              className="w-full min-w-full shrink-0 snap-start"
+            >
+              <ProductCard product={product} featured />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
