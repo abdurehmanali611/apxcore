@@ -2,6 +2,32 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export const maxDuration = 60;
 
+function captureErrorDetail(message: string) {
+  const lines = message
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const useful = lines.find((line) =>
+    /shared librar|cannot open shared object|GLIBC_|Permission denied|No such file or directory|error while loading|out of memory|namespace|\/dev\/shm/i.test(
+      line,
+    ),
+  );
+  if (useful) {
+    return useful.replace(/^\[pid=\d+\](?:\[err\])?\s*/, "").slice(0, 180);
+  }
+  if (
+    !message ||
+    message.includes("Executable doesn't exist") ||
+    message.includes("playwright install") ||
+    message.includes("browser has been closed") ||
+    message.includes("<launching>") ||
+    message.length > 180
+  ) {
+    return "Could not capture the project page.";
+  }
+  return message;
+}
+
 async function isAdminRequest(request: Request) {
   const authorization = request.headers.get("authorization");
   if (!authorization?.startsWith("Bearer ")) {
@@ -43,13 +69,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const detail =
-      !message ||
-      message.includes("Executable doesn't exist") ||
-      message.includes("playwright install") ||
-      message.includes("browser has been closed")
-        ? "Could not capture the project page."
-        : message;
-    return Response.json({ detail }, { status: 400 });
+    console.error("Project page capture failed:", message);
+    return Response.json({ detail: captureErrorDetail(message) }, { status: 400 });
   }
 }

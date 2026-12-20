@@ -1,0 +1,2 @@
+[phases.setup]
+aptPkgs = ["...", "libnss3", "libnspr4", "libsqlite3-0", "libexpat1", "fonts-liberation"]
