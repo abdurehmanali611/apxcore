@@ -1,6 +1,6 @@
-import { capturePageScreenshot } from "@/lib/capture-page";
-
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+export const maxDuration = 60;
 
 async function isAdminRequest(request: Request) {
   const authorization = request.headers.get("authorization");
@@ -33,6 +33,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    const { capturePageScreenshot } = await import("@/lib/capture-page");
     const image = await capturePageScreenshot(url);
     return new Response(new Uint8Array(image), {
       headers: {

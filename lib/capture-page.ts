@@ -1,6 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { chromium } from "playwright";
+import type { Browser } from "playwright-core";
 
 function isPrivateAddress(address: string) {
   const ip = address.toLowerCase();
@@ -74,11 +74,31 @@ export async function assertPublicHost(hostname: string) {
   }
 }
 
+async function launchCaptureBrowser(): Promise<Browser> {
+  if (process.env.VERCEL) {
+    const [{ default: serverlessChromium }, { chromium }] = await Promise.all([
+      import("@sparticuz/chromium"),
+      import("playwright-core"),
+    ]);
+    const executablePath = await serverlessChromium.executablePath();
+    if (!executablePath) {
+      throw new Error("Could not start the page capture browser.");
+    }
+    return chromium.launch({
+      args: serverlessChromium.args,
+      executablePath,
+    });
+  }
+
+  const { chromium } = await import("playwright");
+  return chromium.launch({ headless: true });
+}
+
 export async function capturePageScreenshot(rawUrl: string) {
   const url = parsePublicHttpUrl(rawUrl);
   await assertPublicHost(url.hostname);
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchCaptureBrowser();
   const checkedHosts = new Map<string, Promise<void>>();
 
   try {
