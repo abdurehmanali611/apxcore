@@ -42,8 +42,11 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     const detail =
-      error instanceof Error ? error.message : "Could not capture the project page.";
+      !message || message.includes("Executable doesn't exist") || message.includes("playwright install")
+        ? "Could not capture the project page."
+        : message;
     return Response.json({ detail }, { status: 400 });
   }
 }

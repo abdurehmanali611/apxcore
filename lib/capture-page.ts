@@ -1,4 +1,5 @@
 import { lookup } from "node:dns/promises";
+import { existsSync } from "node:fs";
 import { isIP } from "node:net";
 import type { Browser } from "playwright-core";
 
@@ -74,24 +75,37 @@ export async function assertPublicHost(hostname: string) {
   }
 }
 
+async function launchServerlessBrowser(): Promise<Browser> {
+  const [{ default: serverlessChromium }, { chromium }] = await Promise.all([
+    import("@sparticuz/chromium"),
+    import("playwright-core"),
+  ]);
+  const executablePath = await serverlessChromium.executablePath();
+  if (!executablePath) {
+    throw new Error("Could not start the page capture browser.");
+  }
+  return chromium.launch({
+    args: serverlessChromium.args,
+    executablePath,
+  });
+}
+
 async function launchCaptureBrowser(): Promise<Browser> {
   if (process.env.VERCEL) {
-    const [{ default: serverlessChromium }, { chromium }] = await Promise.all([
-      import("@sparticuz/chromium"),
-      import("playwright-core"),
-    ]);
-    const executablePath = await serverlessChromium.executablePath();
-    if (!executablePath) {
-      throw new Error("Could not start the page capture browser.");
-    }
-    return chromium.launch({
-      args: serverlessChromium.args,
-      executablePath,
-    });
+    return launchServerlessBrowser();
   }
 
   const { chromium } = await import("playwright");
-  return chromium.launch({ headless: true });
+  const executablePath = chromium.executablePath();
+  if (executablePath && existsSync(executablePath)) {
+    return chromium.launch({ headless: true });
+  }
+
+  if (process.platform === "linux") {
+    return launchServerlessBrowser();
+  }
+
+  throw new Error("Could not start the page capture browser.");
 }
 
 export async function capturePageScreenshot(rawUrl: string) {
