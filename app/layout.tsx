@@ -42,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </TooltipProvider>
         </ThemeProvider>
       </body>
+      <script defer src="https://analytics.apxcore.io/script.js" data-website-id="6c1113a3-2d53-43c9-8ff6-1b9e8368a67b"></script>
     </html>
   );
 }
